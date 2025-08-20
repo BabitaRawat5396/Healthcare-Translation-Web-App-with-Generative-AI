@@ -161,7 +161,7 @@ export default function Home() {
           {/* Speak Button */}
           <button
             onClick={handleTextToSpeech}
-            className="bg-blue-500 text-white p-3 rounded w-full md:w-xl cursor-pointer"
+            className="bg-blue-500 text-white p-3 rounded w-full cursor-pointer"
           >
             Listen To Translation
           </button>
