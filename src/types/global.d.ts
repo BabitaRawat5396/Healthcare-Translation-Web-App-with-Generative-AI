@@ -34,3 +34,16 @@ interface SpeechRecognitionAlternative {
   transcript: string;
   confidence: number;
 }
+
+type TranslateParams = {
+  text: string;
+  inputLanguage: string;
+  outputLanguage: string;
+};
+
+type SpeechRecognitionHook = {
+  inputLanguage: string;
+  outputLanguage: string;
+  onTranscript: (text: string) => void;
+  onFinalTranscript: (text: string) => void;
+};

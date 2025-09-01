@@ -50,7 +50,6 @@ export async function POST(req: NextRequest) {
 
     if (!response.ok) {
       const text = await response.text();
-      console.error("Hugging Face API error:", text);
       return NextResponse.json(
         { error: `Hugging Face API error: ${text}` },
         { status: response.status }
