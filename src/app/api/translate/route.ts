@@ -1,15 +1,8 @@
-import { languageModelMap } from "@/utils/languageModelMap";
 import { NextRequest, NextResponse } from "next/server";
-// import { OpenAI } from "openai";
-
-// const openai = new OpenAI({
-//   apiKey: process.env.OPENAI_API_KEY,
-// });
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { text, sourceLanguage, targetLanguage } = body;
+    const { text, sourceLanguage, targetLanguage } = await req.json();
 
     if (!text || !targetLanguage) {
       return NextResponse.json(
@@ -18,53 +11,39 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // For paid use openAI production -enterprise api
-
-    // const prompt = `Correct any medical terminology in this text and translate it to ${targetLanguage}. Return only the translated text. Text: "${text}"`;
-    // const response = await openai.chat.completions.create({
-    //   model: "gpt-3.5-turbo",
-    //   messages: [
-    //     {
-    //       role: "user",
-    //       content: prompt,
-    //     },
-    //   ],
-    // });
-    // const translatedText = response.choices[0].message?.content?.trim() || "";
-    // return NextResponse.json({ translatedText });
-
-    const key = `${sourceLanguage}-${targetLanguage}`;
-    const model = languageModelMap[key];
-
     const response = await fetch(
-      `https://api-inference.huggingface.co/models/${model}`,
+      "https://openrouter.ai/api/v1/chat/completions",
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.HUGGINGFACE_API_KEY}`,
+          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ inputs: text }),
+        body: JSON.stringify({
+          model: "openai/gpt-4o",
+          prompt: `
+  You are a medical translator. Translate the following text from ${sourceLanguage} to ${targetLanguage}.
+  Ensure that all medical terminology is accurate and clear for patients and healthcare providers.
+  Text: "${text}"
+`,
+          max_tokens: 500,
+        }),
       }
     );
 
     if (!response.ok) {
-      const text = await response.text();
-      return NextResponse.json(
-        { error: `Hugging Face API error: ${text}` },
-        { status: response.status }
-      );
+      const error = await response.text();
+      return NextResponse.json({ error: error }, { status: response.status });
     }
-    const data = await response.json();
 
-    // The API returns array of translations
-    const translatedText = data[0]?.translation_text || "Translation failed";
+    const data = await response.json();
+    const translatedText = data.choices[0]?.text.trim() || "Translation failed";
 
     return NextResponse.json({ translatedText });
-  } catch (error: unknown) {
+  } catch (error) {
     console.error(error);
     return NextResponse.json(
-      { error: `Hugging Face API error: ${error}` },
+      { error: `OpenRouter API error: ${error}` },
       { status: 500 }
     );
   }
